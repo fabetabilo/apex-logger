@@ -7,6 +7,14 @@ local carData = {}
 
 local helpers
 
+local MAX_COMPOUNDS = 16
+local TEMP_FROM = -20
+local TEMP_TO   = 200
+local TEMP_STEP = 5
+
+local round4 = function(v) return math.floor(v * 10000 + 0.5) / 10000 end
+local round2 = function(v) return math.floor(v * 100 + 0.5) / 100 end
+
 ---@param helpersRef table
 carData.init = function(helpersRef)
     helpers = helpersRef
@@ -107,6 +115,157 @@ carData.getDetailData = function(appState)
     })
 
     return detailData, mathItems
+end
+
+
+-- Tyre data, for the Car Exporter in the Tools tab ===============================================
+
+local function iniValue(ini, section, key)
+    return ini:get(section, key, { nil })[1]
+end
+
+local function iniNumber(ini, section, key)
+    local v = iniValue(ini, section, key)
+    return v ~= nil and tonumber(v) or nil
+end
+
+local function iniText(ini, section, key)
+    local v = iniValue(ini, section, key)
+    if v == nil then return nil end
+    local s = tostring(v):gsub("^%s+", ""):gsub("%s+$", "")
+    return s ~= "" and s:sub(1, 80) or nil
+end
+
+--- Samples a PERFORMANCE_CURVE LUT. Sampling rather than reading its own points needs only
+--- lut:get(), and gives sorted pairs without repeats whatever order the file has them in
+---@param fileName string
+---@return table|nil points {{temperature, grip}, ...}
+local function thermalCurve(fileName)
+    if fileName == nil then return nil end
+
+    local points = nil
+
+    --- A missing or unreadable LUT must cost only this curve not the whole export
+    try(
+        function()
+            local lut = ac.DataLUT11.carData(0, fileName)
+            if lut == nil then return end
+
+            local sampled = {}
+            local peak = 0
+            for t = TEMP_FROM, TEMP_TO, TEMP_STEP do
+                local grip = lut:get(t)
+                if grip == nil or grip ~= grip then return end -- not a number
+                grip = round4(grip)
+                sampled[#sampled + 1] = { t, grip }
+                if grip > peak then peak = grip end
+            end
+            -- A LUT that failed to load reads as zero everywhere
+            if peak > 0 then points = sampled end
+        end,
+        function(err)
+            ac.log("[CarExporter] LUT " .. fileName .. " unreadable: " .. tostring(err))
+        end
+    )
+
+    return points
+end
+
+---@param suffix string "" for the first compound, "_1" for the second...
+---@param axle string "FRONT" or "REAR"
+local function axleFromData(ini, suffix, axle)
+    local section = axle .. suffix
+    local out = {
+        pressureIdeal  = iniNumber(ini, section, "PRESSURE_IDEAL"),
+        pressureStatic = iniNumber(ini, section, "PRESSURE_STATIC"),
+        width          = iniNumber(ini, section, "WIDTH"),
+        radius         = iniNumber(ini, section, "RADIUS"),
+    }
+    out.thermalCurve = thermalCurve(iniText(ini, "THERMAL_" .. section, "PERFORMANCE_CURVE"))
+    return out
+end
+
+--- For compound n is [FRONT_n] + [THERMAL_FRONT_n], the first one without suffix: the order CAR.compoundIndex counts in
+---@return table|nil compounds
+local function compoundsFromData(ini)
+    local compounds = {}
+
+    for index = 0, MAX_COMPOUNDS - 1 do
+        local suffix = index == 0 and "" or ("_" .. index)
+        local name   = iniText(ini, "FRONT" .. suffix, "NAME")
+        local radius = iniNumber(ini, "FRONT" .. suffix, "RADIUS")
+        if name == nil and radius == nil then break end
+
+        compounds[#compounds + 1] = {
+            index     = index,
+            name      = name,
+            shortName = iniText(ini, "FRONT" .. suffix, "SHORT_NAME"),
+            front     = axleFromData(ini, suffix, "FRONT"),
+            rear      = axleFromData(ini, suffix, "REAR"),
+        }
+    end
+
+    return #compounds > 0 and compounds or nil
+end
+
+--- Fallback for a car whose data cannot be read
+---@return table compounds
+local function compoundsFromState()
+    local names = helpers and helpers.getTyresList() or {}
+    if #names == 0 then names = { ac.getTyresName(0, -1) } end
+
+    local fitted = CAR.compoundIndex
+    local compounds = {}
+    for i, name in ipairs(names) do
+        local index = i - 1
+        local entry = { index = index, name = tostring(name):sub(1, 80) }
+        if index == fitted then
+            --- older CSP builds may not expose the optimum temperature
+            try(
+                function()
+                    entry.front = { optimumTemp = round2(CAR.wheels[ac.Wheel.FrontLeft].tyreOptimumTemperature) }
+                    entry.rear  = { optimumTemp = round2(CAR.wheels[ac.Wheel.RearLeft].tyreOptimumTemperature) }
+                end,
+                function(err)
+                    ac.log("[CarExporter] no optimum temperature: " .. tostring(err))
+                end
+            )
+        end
+        compounds[#compounds + 1] = entry
+    end
+    
+    return compounds
+end
+
+--- Tyre data of the current car for the export
+---@return table data `source` says whether it came from tyres.ini ("data") or CSP ("state")
+carData.getTyres = function()
+    local result = { source = "state", compounds = {} }
+
+    try(
+        function()
+            local ini = ac.INIConfig.carData(0, "tyres.ini")
+            local compounds = ini and compoundsFromData(ini) or nil
+            if compounds then
+                result.source          = "data"
+                result.compounds       = compounds
+                result.defaultCompound = iniNumber(ini, "COMPOUND_DEFAULT", "INDEX") or 0
+                result.blanketsTemp    = iniNumber(ini, "ADDITIONAL1", "BLANKETS_TEMP")
+            end
+        end,
+        function(err)
+            ac.log("[CarExporter] tyres.ini unreadable: " .. tostring(err))
+        end
+    )
+
+    --- for encrypted car data or a car without tyres.ini
+    if result.source == "state" then
+        result.compounds = compoundsFromState()
+        result.defaultCompound = 0
+    end
+    
+    result.fittedCompound = CAR.compoundIndex
+    return result
 end
 
 return carData

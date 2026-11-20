@@ -232,7 +232,7 @@ local function initApp()
     -- initialize UI tabs with its references
     tabLogging.init(appMain, appUI, appLogger, helpers)
     tabData.init(appMain, appUI)
-    tabTools.init(appMain, appUI)
+    tabTools.init(appMain, appUI, carDataMod)
     tabSettings.init(appMain, appUI, appLogger, helpers, APP_CFG)
     tabAbout.init(appMain, appUI)
     statusHud.init(appMain, appLogger)
