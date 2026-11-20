@@ -1,5 +1,11 @@
 # Changelog
 
+## [0.4.1] - 2026-11-18
+
+### Added
+- **Car Exporter tool:** new section in the Tools tab that extracts the current car's tyre data to `cars/<carId>.json`, for external visualizers.
+- **Track Exporter tool elevation:** the exported JSON now carries a surface height per outline form AI spline for external visualizers.
+
 ## [0.3] - 2026-11-02
 
 ### Added
@@ -39,6 +45,7 @@
 - Car data and aeromap detection.
 - Persistent settings.
 
+[0.4.1]: https://github.com/fabetabilo/apex-logger/releases/tag/v0.4.1
 [0.3]: https://github.com/fabetabilo/apex-logger/releases/tag/v0.3
 [0.2.6]: https://github.com/fabetabilo/apex-logger/releases/tag/v0.2.6
 [0.2]: https://github.com/fabetabilo/apex-logger/releases/tag/v0.2
