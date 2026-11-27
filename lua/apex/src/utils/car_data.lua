@@ -11,6 +11,9 @@ local MAX_COMPOUNDS = 16
 local TEMP_FROM = -20
 local TEMP_TO   = 200
 local TEMP_STEP = 5
+local CAMBER_FROM = -10
+local CAMBER_TO   = 10
+local CAMBER_STEP = 0.25
 
 local round4 = function(v) return math.floor(v * 10000 + 0.5) / 10000 end
 local round2 = function(v) return math.floor(v * 100 + 0.5) / 100 end
@@ -136,11 +139,11 @@ local function iniText(ini, section, key)
     return s ~= "" and s:sub(1, 80) or nil
 end
 
---- Samples a PERFORMANCE_CURVE LUT. Sampling rather than reading its own points needs only
+--- Samples a LUT over a fixed range. Sampling rather than reading its own points needs only
 --- lut:get(), and gives sorted pairs without repeats whatever order the file has them in
----@param fileName string
----@return table|nil points {{temperature, grip}, ...}
-local function thermalCurve(fileName)
+---@param fileName string|nil
+---@return table|nil points {{x, y}, ...}
+local function sampleLut(fileName, from, to, step)
     if fileName == nil then return nil end
 
     local points = nil
@@ -153,12 +156,13 @@ local function thermalCurve(fileName)
 
             local sampled = {}
             local peak = 0
-            for t = TEMP_FROM, TEMP_TO, TEMP_STEP do
-                local grip = lut:get(t)
-                if grip == nil or grip ~= grip then return end -- not a number
-                grip = round4(grip)
-                sampled[#sampled + 1] = { t, grip }
-                if grip > peak then peak = grip end
+            for i = 0, math.floor((to - from) / step + 0.5) do
+                local x = from + i * step
+                local y = lut:get(x)
+                if y == nil or y ~= y then return end -- not a number
+                y = round4(y)
+                sampled[#sampled + 1] = { x, y }
+                if y > peak then peak = y end
             end
             -- A LUT that failed to load reads as zero everywhere
             if peak > 0 then points = sampled end
@@ -171,18 +175,32 @@ local function thermalCurve(fileName)
     return points
 end
 
+local NO_LUT = { ["no"] = true, ["none"] = true, ["empty.lut"] = true }
+
+local function dcamberCurve(fileName)
+    if fileName == nil or NO_LUT[fileName:lower()] then return nil end
+    return sampleLut(fileName, CAMBER_FROM, CAMBER_TO, CAMBER_STEP)
+end
+
 ---@param suffix string "" for the first compound, "_1" for the second...
 ---@param axle string "FRONT" or "REAR"
 local function axleFromData(ini, suffix, axle)
     local section = axle .. suffix
-    local out = {
-        pressureIdeal  = iniNumber(ini, section, "PRESSURE_IDEAL"),
-        pressureStatic = iniNumber(ini, section, "PRESSURE_STATIC"),
-        width          = iniNumber(ini, section, "WIDTH"),
-        radius         = iniNumber(ini, section, "RADIUS"),
+    return {
+        pressureIdeal      = iniNumber(ini, section, "PRESSURE_IDEAL"),
+        pressureStatic     = iniNumber(ini, section, "PRESSURE_STATIC"),
+        width              = iniNumber(ini, section, "WIDTH"),
+        radius             = iniNumber(ini, section, "RADIUS"),
+        thermalCurve       = sampleLut(iniText(ini, "THERMAL_" .. section, "PERFORMANCE_CURVE"), TEMP_FROM, TEMP_TO, TEMP_STEP),
+        fz0                = iniNumber(ini, section, "FZ0"),
+        lsExpy             = iniNumber(ini, section, "LS_EXPY"),
+        frictionLimitAngle = iniNumber(ini, section, "FRICTION_LIMIT_ANGLE"),
+        flexGain           = iniNumber(ini, section, "FLEX_GAIN"),
+        dcamber0           = iniNumber(ini, section, "DCAMBER_0"),
+        dcamber1           = iniNumber(ini, section, "DCAMBER_1"),
+        dcamberCurve       = dcamberCurve(iniText(ini, section, "DCAMBER_LUT")),
+        dy0                = iniNumber(ini, section, "DY0"),
     }
-    out.thermalCurve = thermalCurve(iniText(ini, "THERMAL_" .. section, "PERFORMANCE_CURVE"))
-    return out
 end
 
 --- For compound n is [FRONT_n] + [THERMAL_FRONT_n], the first one without suffix: the order CAR.compoundIndex counts in
@@ -266,6 +284,27 @@ carData.getTyres = function()
     
     result.fittedCompound = CAR.compoundIndex
     return result
+end
+
+--- Steering data from car.ini, nil when unreadable
+---@return table|nil controls
+carData.getControls = function()
+    local controls = nil
+    try(
+        function()
+            local ini = ac.INIConfig.carData(0, "car.ini")
+            if not ini then return end
+            local steerRatio = iniNumber(ini, "CONTROLS", "STEER_RATIO")
+            local steerLock  = iniNumber(ini, "CONTROLS", "STEER_LOCK")
+            if steerRatio or steerLock then
+                controls = { steerRatio = steerRatio, steerLock = steerLock }
+            end
+        end,
+        function(err)
+            ac.log("[CarExporter] car.ini unreadable: " .. tostring(err))
+        end
+    )
+    return controls
 end
 
 return carData

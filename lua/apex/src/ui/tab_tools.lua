@@ -203,9 +203,10 @@ local function exportCar()
     end
 
     local data = {
-        formatVersion = 1,
+        formatVersion = 2,
         carId      = carId,
         exportedAt = os.date("%Y-%m-%dT%H:%M:%S"),
+        controls   = carData.getControls(),
         tyres      = tyres,
     }
 
