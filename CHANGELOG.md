@@ -1,5 +1,10 @@
 # Changelog
 
+## [0.4.2] - 2026-11-27
+
+### Added
+- **Car Exporter tyre physics:** each compound now carries its grip parameters (`FZ0`, `LS_EXPY`, `FRICTION_LIMIT_ANGLE`, `FLEX_GAIN`, `DCAMBER_0/1`, `DCAMBER_LUT` curve, `DY0`), plus the car's steering ratio and lock, for external tyre-grip analysis. JSON `formatVersion` is now `2`.
+
 ## [0.4.1] - 2026-11-18
 
 ### Added
