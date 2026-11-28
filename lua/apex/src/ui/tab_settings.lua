@@ -35,6 +35,15 @@ local function drawLockedHint(locked)
     ui.popStyleColor()
 end
 
+-- Without advanced settings all groups show checked
+local function drawGroupCheckbox(cg, adv, label, key, tip)
+    if ui.checkbox(label .. "##cg_" .. key, not adv or cg[key] ~= false) then
+        cg[key] = cg[key] == false
+        appState.saveSettings()
+    end
+    appUI.tooltip(tip)
+end
+
 -- Data rate sampling management ===============================================
 local function drawRateCombo(label, currentRate, callback)
     ui.setNextItemWidth(70)
@@ -180,6 +189,24 @@ tabSettings.draw = function()
     ui.unindent(12)
     ui.popStyleVar()
 
+    --- channels: advanced settings unlock group and rate selection
+    ui.offsetCursorY(15)
+    ui.text("Channels")
+    drawLockedHint(locked)
+    ui.offsetCursorY(5)
+    ui.indent(12)
+    if locked then ui.pushDisabled() end
+    if ui.checkbox("Advanced settings##advSettings", appState.settings.advancedSettings == true) then
+        appState.settings.advancedSettings = not appState.settings.advancedSettings
+        appState.saveSettings()
+    end
+    appUI.tooltip("Choose channel groups and sampling rate. When disabled, all groups are logged and sent")
+    if locked then ui.popDisabled() end
+    ui.unindent(12)
+
+    local adv = appState.settings.advancedSettings == true
+    local channelsLocked = locked or not adv
+
     -- Channel group selection
     ui.offsetCursorY(15)
     ui.text("Channel Groups")
@@ -187,7 +214,7 @@ tabSettings.draw = function()
     ui.offsetCursorY(5)
 
     local cg = appState.settings.channelGroups
-    if locked then ui.pushDisabled() end
+    if channelsLocked then ui.pushDisabled() end
     if cg then
         -- ── LEFT COLUMN: 1 Hz & 10 Hz ─────────────────────────────────────
         ui.beginGroup()
@@ -196,57 +223,24 @@ tabSettings.draw = function()
         ui.offsetCursorY(5)
         ui.popStyleColor()
         ui.indent(12)
-        if ui.checkbox("Session##cg_session", cg.session ~= false) then
-            cg.session = not (cg.session ~= false)
-            appState.saveSettings()
-        end
-        appUI.tooltip("Ambient conditions: air, road temp, grip, wind, weather and session flags")
-        
-        if ui.checkbox("Car Info##cg_car_info", cg.car_info ~= false) then
-            cg.car_info = not (cg.car_info ~= false)
-            appState.saveSettings()
-        end
-        appUI.tooltip("Fuel, ABS, TC modes, tire wear, damage, engine, gearbox health, temps")
+        drawGroupCheckbox(cg, adv, "Session", "session", "Ambient conditions: air, road temp, grip, wind, weather and session flags")
+        drawGroupCheckbox(cg, adv, "Car Info", "car_info", "Fuel, ABS, TC modes, tire wear, damage, engine, gearbox health, temps")
         ui.unindent(12)
-        
+
         ui.offsetCursorY(3)
         ui.pushStyleColor(ui.StyleColor.Text, appUI.colors.MID_GREY)
         ui.text("10 Hz")
         ui.offsetCursorY(5)
         ui.popStyleColor()
         ui.indent(12)
-        if ui.checkbox("Tires & Brakes##cg_tires", cg.tires ~= false) then
-            cg.tires = not (cg.tires ~= false)
-            appState.saveSettings()
-        end
-        appUI.tooltip("Tire temps, pressures, grain, blisters and brake temps")
-        
-        if ui.checkbox("Car Dynamics##cg_dyn", cg.dyn ~= false) then
-            cg.dyn = not (cg.dyn ~= false)
-            appState.saveSettings()
-        end
-        appUI.tooltip("Drivetrain info: torque, power and speed")
-
-        if ui.checkbox("Ext. Electronics##cg_ext_elec", cg.ext_elec ~= false) then
-            cg.ext_elec = not (cg.ext_elec ~= false)
-            appState.saveSettings()
-        end
-        appUI.tooltip("Extended Electronics: DRS, ERS/KERS deploy, charge and input info")
-
-        if ui.checkbox("Aerodynamic##cg_aero", cg.aero ~= false) then
-            cg.aero = not (cg.aero ~= false)
-            appState.saveSettings()
-        end
-        appUI.tooltip("Aero drag, front and rear downforce")
-         
-        if ui.checkbox("Sim Info##cg_sim_info", cg.sim_info ~= false) then
-            cg.sim_info = not (cg.sim_info ~= false)
-            appState.saveSettings()
-        end
-        appUI.tooltip("Sim health info: FFB, FPS, physics late, CPU time")
+        drawGroupCheckbox(cg, adv, "Tires & Brakes", "tires", "Tire temps, pressures, grain, blisters and brake temps")
+        drawGroupCheckbox(cg, adv, "Car Dynamics", "dyn", "Drivetrain info: torque, power and speed")
+        drawGroupCheckbox(cg, adv, "Ext. Electronics", "ext_elec", "Extended Electronics: DRS, ERS/KERS deploy, charge and input info")
+        drawGroupCheckbox(cg, adv, "Aerodynamic", "aero", "Aero drag, front and rear downforce")
+        drawGroupCheckbox(cg, adv, "Sim Info", "sim_info", "Sim health info: FFB, FPS, physics late, CPU time")
         ui.unindent(12)
         ui.endGroup()
-        
+
         -- ── RIGHT COLUMN: fast groups at user customizable Hz ─────────────
         ui.sameLine(0, 16)
         ui.beginGroup()
@@ -255,39 +249,15 @@ tabSettings.draw = function()
         ui.offsetCursorY(5)
         ui.popStyleColor()
         ui.indent(12)
-        if ui.checkbox("Inputs##cg_input", cg.input ~= false) then
-            cg.input = not (cg.input ~= false)
-            appState.saveSettings()
-        end
-        appUI.tooltip("Throttle, brake, steer, clutch, gear, rpm, speed, track live pos, lap live data, brake torques, turbo")
-        
-        if ui.checkbox("GPS##cg_gps", cg.gps ~= false) then
-            cg.gps = not (cg.gps ~= false)
-            appState.saveSettings()
-        end
-        appUI.tooltip("World position, local velocity, pitch, roll, yaw rates and angles, and car heading")
-        
-        if ui.checkbox("Tire Dynamics##cg_tires_dyn", cg.tires_dyn ~= false) then
-            cg.tires_dyn = not (cg.tires_dyn ~= false)
-            appState.saveSettings()
-        end
-        appUI.tooltip("Wheel angular speeds, tire loads, loaded radius, tire slip angle & ratio, lateral & longitudinal forces")
-        
-        if ui.checkbox("G-Force##cg_gforce", cg.gforce ~= false) then
-            cg.gforce = not (cg.gforce ~= false)
-            appState.saveSettings()
-        end
-        appUI.tooltip("CG accelerations: lateral, longitudinal, vertical")
-
-        if ui.checkbox("Suspension##cg_susp", cg.susp ~= false) then
-            cg.susp = not (cg.susp ~= false)
-            appState.saveSettings()
-        end
-        appUI.tooltip("Ride heights (front and rear), CG height, suspension travel, aligning torques, dampers, caster, camber and toe")
+        drawGroupCheckbox(cg, adv, "Inputs", "input", "Throttle, brake, steer, clutch, gear, rpm, speed, track live pos, lap live data, brake torques, turbo")
+        drawGroupCheckbox(cg, adv, "GPS", "gps", "World position, local velocity, pitch, roll, yaw rates and angles, and car heading")
+        drawGroupCheckbox(cg, adv, "Tire Dynamics", "tires_dyn", "Wheel angular speeds, tire loads, loaded radius, tire slip angle & ratio, lateral & longitudinal forces")
+        drawGroupCheckbox(cg, adv, "G-Force", "gforce", "CG accelerations: lateral, longitudinal, vertical")
+        drawGroupCheckbox(cg, adv, "Suspension", "susp", "Ride heights (front and rear), CG height, suspension travel, aligning torques, dampers, caster, camber and toe")
         ui.unindent(12)
         ui.endGroup()
     end
-    if locked then ui.popDisabled() end
+    if channelsLocked then ui.popDisabled() end
 
     -- Fast groups sampling rate, real samples are capped by the game FPS
     ui.offsetCursorY(15)
@@ -295,7 +265,7 @@ tabSettings.draw = function()
     drawLockedHint(locked)
     ui.offsetCursorY(5)
 
-    if locked then ui.pushDisabled() end
+    if channelsLocked then ui.pushDisabled() end
     drawRateCombo("##rateMain", appState.settings.dataRate, function(rate)
         appState.settings.dataRate = rate
         if appLogger then appLogger:setRates() end
@@ -303,7 +273,7 @@ tabSettings.draw = function()
     ui.sameLine()
     ui.text("Fast Groups")
     appUI.tooltip("Sampling rate for Inputs, GPS, Tire Dynamics, G-Force and Suspension")
-    if locked then ui.popDisabled() end
+    if channelsLocked then ui.popDisabled() end
 
     local fps = math.floor(SIM.fps + 0.5)
     ui.sameLine()
