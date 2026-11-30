@@ -1,0 +1,70 @@
+name: Bug report
+description: Report a problem with Apex Datalogger
+title: "[Bug]: "
+labels: ["bug"]
+body:
+  - type: input
+    id: version
+    attributes:
+      label: Apex version
+      placeholder: "v0.4.1"
+    validations:
+      required: true
+
+  - type: input
+    id: csp-version
+    attributes:
+      label: CSP version
+      placeholder: "0.2.8"
+    validations:
+      required: true
+
+  - type: dropdown
+    id: mode
+    attributes:
+      label: Active mode
+      description: Which mode was active when the bug happened?
+      options:
+        - LOG (local logging)
+        - TX (live telemetry / UDP)
+        - LOG + TX
+        - None active
+        - Tools (track exporter)
+    validations:
+      required: true
+
+  - type: textarea
+    id: description
+    attributes:
+      label: What happened?
+      description: Describe the problem, including the state you ended up in (e.g. stuck on "Waiting for stint").
+    validations:
+      required: true
+
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. Start a Race session with LOG and TX off
+        2. Leave the pit lane and complete 1 lap
+        3. Before starting lap 2, enable LOG
+        4. Observe the status
+    validations:
+      required: true
+
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected behavior
+    validations:
+      required: true
+
+  - type: textarea
+    id: logs
+    attributes:
+      label: Logs / screenshots
+      description: Paste any log output or drag in a screenshot.
+      render: shell
+    validations:
+      required: false

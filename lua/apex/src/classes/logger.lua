@@ -350,9 +350,15 @@ function ApexLogger:setRates()
     }
 end
 
+--- Group selection only applies in advanced settings, nil = all groups enabled
+function ApexLogger:activeGroups()
+    local s = self.app.settings
+    return s.advancedSettings and s.channelGroups or nil
+end
+
 --- Store only the enabled groups, with their channel names and sampling rate (Hz)
 function ApexLogger:setChannelOrder()
-    local groups = self.app.settings.channelGroups
+    local groups = self:activeGroups()
     self.LOG.channelOrder = {}
     self.LOG.rates = {}
     for rate, rateData in pairs(self.rates) do
@@ -607,7 +613,7 @@ function ApexLogger:shouldUpdateChannels(dt)
     -- sim clock stopped (pause or replay): frozen samples would distort the stint timeline
     if SIM.isPaused or SIM.isReplayActive then return end
     local t = OSpreciseClock()
-    local groups = self.app.settings.channelGroups
+    local groups = self:activeGroups()
     for rate, rateData in pairs(self.rates) do
         if t - rateData.lastUpdt >= rateData.delay then
             -- resync when lagging two periods behind (long frame, pause, rate above FPS)

@@ -1,6 +1,6 @@
 ## Channels
 
-> Document aligned with version `0.2.6` of the logger.
+Document aligned with version `0.5` of the logger.
 
 Reference for every channel Apex Datalogger records. Values are written raw, exactly as CSP reports them, with no unit conversion.
 
@@ -13,6 +13,23 @@ Reference for every channel Apex Datalogger records. Values are written raw, exa
 | Selectable: 30, 50, 60, 100 or 120 Hz | `input`, `gps`, `tires_dyn`, `gforce`, `susp` |
 
 CSP updates car data once per rendered frame, so the real rate of the fast groups is capped by the game FPS. `effectiveRates` in the JSON shows what was actually recorded.
+
+### Summary
+
+- Data channels across 12 groups:
+
+    - `session` — track and weather conditions, real-time session data.
+    - `car_info` — car status, fuel, electronics, temperatures, damage, driving modes, race position, sector times.
+    - `tires` — tire temperatures, pressures, and surface wear.
+    - `dyn` — vehicle dynamics, speed, drivetrain torque and power, wheels-off-track count.
+    - `ext_elec` (extended electronics) — hybrid and prototype/open-wheel electronics (LMP1, LMH, F1), including DRS and ERS/KERS support.
+    - `aero` — aerodynamic forces and drag, including per-wing aero load.
+    - `sim_info` — force feedback, simulator FPS, physics rate, CPU time.
+    - `input` — driver inputs: RPM, clutch, throttle, brake, TC/ABS/TC2 modes, lap times, brake torque.
+    - `gps` — car position, pitch/roll/yaw rates and angles.
+    - `tires_dyn` — tire dynamics: forces, slip, loads, wheel speeds.
+    - `gforce` — G-forces.
+    - `susp` (suspension) — full suspension geometry: ride heights, CG height, suspension travel, damper data, camber, toe, caster.
 
 ### Conventions
 

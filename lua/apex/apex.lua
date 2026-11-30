@@ -80,6 +80,7 @@ local defaultSettings = {
     dataRate        = 50,
     autoLoggingOffRace = false,
     forceRaceMode   = false,
+    advancedSettings = false,
     channelGroups = {
         session    = true,
         car_info   = true,
@@ -109,13 +110,23 @@ local function loadSettings()
         if data and data ~= "" then
             local parsed = JSON.parse(data)
             if parsed then
+                local fixed = false
+                --- older settings with custom groups keep their selection active
+                if parsed.advancedSettings == nil and type(parsed.channelGroups) == "table" then
+                    for _, on in pairs(parsed.channelGroups) do
+                        if on == false then
+                            parsed.advancedSettings = true
+                            fixed = true
+                            break
+                        end
+                    end
+                end
                 -- merge with the defaults preserving new keys
                 for k, v in pairs(defaultSettings) do
                     if parsed[k] == nil then
                         parsed[k] = v
                     end
                 end
-                local fixed = false
                 -- LOG modes are exclusive, older settings could have both enabled
                 if parsed.autoLoggingOffRace and parsed.forceRaceMode then
                     parsed.forceRaceMode = false
@@ -232,7 +243,7 @@ local function initApp()
     -- initialize UI tabs with its references
     tabLogging.init(appMain, appUI, appLogger, helpers)
     tabData.init(appMain, appUI)
-    tabTools.init(appMain, appUI)
+    tabTools.init(appMain, appUI, carDataMod)
     tabSettings.init(appMain, appUI, appLogger, helpers, APP_CFG)
     tabAbout.init(appMain, appUI)
     statusHud.init(appMain, appLogger)
