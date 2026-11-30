@@ -1,5 +1,10 @@
 # Changelog
 
+## [0.5] - 2026-11-30
+
+### Added
+- **Advanced settings:** new checkbox in the Settings tab, disabled by default and locked while logging. When disabled, all channel groups are logged and sent, and the group and sampling rate selectors are locked (the saved rate is kept). Existing settings with deselected groups start with it enabled.
+
 ## [0.4.2] - 2026-11-27
 
 ### Added
@@ -50,7 +55,7 @@
 - Car data and aeromap detection.
 - Persistent settings.
 
-[0.4.1]: https://github.com/fabetabilo/apex-logger/releases/tag/v0.4.1
+[0.5]: https://github.com/fabetabilo/apex-logger/releases/tag/v0.5
 [0.3]: https://github.com/fabetabilo/apex-logger/releases/tag/v0.3
 [0.2.6]: https://github.com/fabetabilo/apex-logger/releases/tag/v0.2.6
 [0.2]: https://github.com/fabetabilo/apex-logger/releases/tag/v0.2
