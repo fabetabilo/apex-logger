@@ -1,5 +1,9 @@
 <p align="center">
-<img width="400" alt="Apex-logger" src="docs/images/logo.png">
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/logo.png">
+  <source media="(prefers-color-scheme: light)" srcset="docs/images/logo-d.png">
+  <img width="400" alt="Apex-logger" src="docs/images/logo-d.png">
+</picture>
 </p>
 
 ---
@@ -22,7 +26,11 @@ Apex Datalogger is an offline-first telemetry tool, capturing over 180 channels 
 
 <h4 align="center">for</h4>
 <p align="center">
-<img width="140" alt="Assetto Corsa" src="docs/images/ac.png">
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/ac.png">
+  <source media="(prefers-color-scheme: light)" srcset="docs/images/ac-d.png">
+  <img width="140" alt="Assetto Corsa" src="docs/images/ac-d.png">
+</picture>
 </p>
 
 ## Installation
