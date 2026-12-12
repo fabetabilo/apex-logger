@@ -81,38 +81,6 @@ uiHelpers.tooltip = function(text)
     end
 end
 
--- Window app header =========================================================
---- Builds the window title with current app and car in-track status
----@param appState table main app state
----@param logger table logger instance
----@return string title
-uiHelpers.getTitle = function(appState, logger)
-    local parts = { appState.name .. " Settings" }
-
-    if not appState.settings.enable then
-        parts[#parts + 1] = "inactive"
-    else
-        parts[#parts + 1] = logger and logger.logging and "logging" or "active"
-
-        if CAR.isInPitlane or CAR.isInPit then
-            parts[#parts + 1] = "in pit"
-        else
-            parts[#parts + 1] = "on track"
-        end
-
-        if appState.settings.forceRaceMode then
-            parts[#parts + 1] = "RM"
-        end
-        
-        if appState.settings.udpEnable then
-            parts[#parts + 1] = "TX"
-        end
-    end
-
-    return table.concat(parts, " | ")
-end
-
-
 -- TAB BAR ==================================================================
 local tabScrollOffset = 0
 

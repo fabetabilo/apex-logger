@@ -249,17 +249,19 @@ local function initApp()
     statusHud.init(appMain, appLogger)
     
     appMain.pyAppLoaded = ac.isPythonAppActive('apex')
-    
+
+    ac.setWindowTitle('apex', appMain.name .. " Settings")
+
     -- auto-off logging for race:
     if appMain.settings.autoLoggingOffRace
         and SIM.raceSessionType == ac.SessionType.Race then
         appMain.settings.enable = false
     end
 
-    -- ensures lap directory exists for lap data files
-    local lapsDir = ac.dirname() .. "\\laps"
-    if not io.dirExists(lapsDir) then
-        io.createDir(lapsDir)
+    -- ensures stints directory exists for stint data files
+    local stintsDir = ac.dirname() .. "\\stints"
+    if not io.dirExists(stintsDir) then
+        io.createDir(stintsDir)
     end
     
     -- ensures tracks directory exists for track exporter
@@ -267,9 +269,6 @@ local function initApp()
     if not io.dirExists(tracksDir) then
         io.createDir(tracksDir)
     end
-    
-    -- clean orphan lap files left by old per-lap format
-    helpers.cleanLapsFiles(lapsDir)
     
     appUI.updateUIlog(appMain.name .. " initialized", appUI.colors.MID_GREY)
 end
@@ -312,9 +311,6 @@ end)
 
 --- app main UI render function
 function script.main(dt)
-    local title = appUI.getTitle(appMain, appLogger)
-    ac.setWindowTitle('apex', title)
-    
     currentTab = appUI.drawTabBar(tabs, currentTab)
     
     if currentTab == 1 then

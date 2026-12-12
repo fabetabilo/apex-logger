@@ -26,7 +26,7 @@ tabLogging.draw = function()
     
     ui.offsetCursorY(5)
     ui.pushStyleVar(ui.StyleVar.IndentSpacing, 12)
-    ui.text("Logger Mode")
+    ui.text("Mode")
     ui.offsetCursorY(5)
 
     -- Local logging enable
@@ -43,7 +43,7 @@ tabLogging.draw = function()
         appState.saveSettings()
     end
     ui.popStyleColor(2)
-    appUI.tooltip("Enable local lap logging")
+    appUI.tooltip("Enable local logging")
 
     --- log mode status indicator square
     ui.sameLine(ui.windowWidth() - 40)
@@ -73,14 +73,14 @@ tabLogging.draw = function()
     appUI.tooltip("Enable live UDP telemetry")
 
     ui.offsetCursorY(15)
-    ui.text("Laps Folder")
+    ui.text("Logger Folder")
     ui.offsetCursorY(5)
-    if ui.button("Open laps folder##openLaps", vec2(ui.availableSpaceX(), 22)) then
-        os.openInExplorer(ac.dirname() .. "\\laps")
+    if ui.button("Open stints folder##openLaps", vec2(ui.availableSpaceX(), 22)) then
+        os.openInExplorer(ac.dirname() .. "\\stints")
     end
     if ui.itemHovered() then
         ui.setMouseCursor(ui.MouseCursor.Hand)
-        appUI.tooltip("Open logged laps folder")
+        appUI.tooltip("Open logged stints folder")
     end
 
     ui.offsetCursorY(15)

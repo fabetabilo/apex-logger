@@ -501,7 +501,7 @@ function ApexLogger:start()
     
     self:setChannelOrder()
 
-    local filePath = ac.dirname() .. "\\laps\\" .. self.LOG.logFile
+    local filePath = ac.dirname() .. "\\stints\\" .. self.LOG.logFile
     local file = io.open(filePath, "wb")
     if not file then
         -- turn LOG off so the start isn't retried every frame
@@ -529,7 +529,7 @@ function ApexLogger:start()
     --- toast notification when app window is completely hidden (very handy)
     local appWin = ac.accessAppWindow('IMGUI_LUA_' .. self.app.name .. '_' .. self.app.id)
     if appWin and not appWin:visible() then
-        self.helpers.notify(self.app.name, self.app.icons.ok, 'Local lap logging started ' .. self.currentDataRate .. 'Hz')
+        self.helpers.notify(self.app.name, self.app.icons.ok, 'Local logging started')
     end
 end
 
@@ -579,7 +579,7 @@ function ApexLogger:stop(args)
     })
 
     local log_json = JSON.stringify(self.LOG)
-    local jsonPath = ac.dirname() .. "\\laps\\log_" .. self.LOG.fileTag .. ".json"
+    local jsonPath = ac.dirname() .. "\\stints\\log_" .. self.LOG.fileTag .. ".json"
     local numLaps  = #self.LOG.lapTimes - 1
 
     self.LOG = false
