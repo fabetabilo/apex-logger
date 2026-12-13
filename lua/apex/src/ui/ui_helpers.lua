@@ -12,6 +12,7 @@ uiHelpers.colors = {
     YELLOW    = rgbm(1, 0.9, 0.1, 1),
     WHITE     = rgbm(1, 1, 1, 1),            -- Default text
     DARK_GREY = rgbm(0.3, 0.3, 0.3, 1),      -- Disabled states
+    FRAME_BG  = rgbm(0.2, 0.2, 0.2, 1),      -- Checkbox background
     MID_GREY  = rgbm(0.55, 0.55, 0.55, 1),   -- Secondary text
     GREY      = rgbm(0.7, 0.7, 0.7, 1),      -- Subtle text
     GREEN     = rgbm(0.15, 0.7, 0.25, 1),
@@ -182,7 +183,7 @@ end
 ---@param logger table logger instance
 ---@return rgbm color, string text
 uiHelpers.getStatusColorAndText = function(appState, logger)
-    local color = uiHelpers.colors.DARK_GREY
+    local color = uiHelpers.colors.FRAME_BG
     local stateText = "Inactive"
 
     if appState.settings.enable then
