@@ -374,15 +374,23 @@ end
 
 -- Thermal windows, for the Data tab ==============================================================
 
+local PEAK_THRESHOLD = 0.999 -- points this close to the peak count as peak (resolution if you want)
+
 --- Temperature range where the curve stays at threshold × its peak or above
----@return table|nil window {min, max, optimum}
+---@return table|nil window {min, max, peakMin, peakMax}: peakMin–peakMax is the peak range of the perf curves
 carData.thermalWindow = function(curve, threshold)
     if curve == nil or #curve == 0 then return nil end
 
-    local peak = curve[1]
-    for _, p in ipairs(curve) do
-        if p[2] > peak[2] then peak = p end
+    local peakIndex = 1
+    for i, p in ipairs(curve) do
+        if p[2] > curve[peakIndex][2] then peakIndex = i end
     end
+    local peak = curve[peakIndex]
+
+    local peakLimit = PEAK_THRESHOLD * peak[2]
+    local first, last = peakIndex, peakIndex
+    while first > 1 and curve[first - 1][2] >= peakLimit do first = first - 1 end
+    while last < #curve and curve[last + 1][2] >= peakLimit do last = last + 1 end
 
     local limit = threshold * peak[2]
     local function cross(a, b)
@@ -396,10 +404,10 @@ carData.thermalWindow = function(curve, threshold)
         if a[2] >= limit and b[2] < limit then maxT = cross(a, b) end
     end
 
-    return { min = minT, max = maxT, optimum = peak[1] }
+    return { min = minT, max = maxT, peakMin = curve[first][1], peakMax = curve[last][1] }
 end
 
-local THERMAL_THRESHOLD = 0.98 -- fraction of the curve's peak
+carData.THERMAL_THRESHOLD = 0.98 -- fraction of the curve's peak
 
 -- the .ini files are read once; the windows are rebuilt only when the compound changes
 local thermalSource = nil
@@ -448,7 +456,7 @@ carData.getThermalWindows = function()
     local compoundIndex = CAR.compoundIndex
     if thermalCache == nil or thermalCache.compoundIndex ~= compoundIndex then
         thermalCache = buildThermalWindows(thermalSource.tyres, thermalSource.brakes,
-            compoundIndex, THERMAL_THRESHOLD)
+            compoundIndex, carData.THERMAL_THRESHOLD)
     end
     return thermalCache
 end

@@ -45,17 +45,51 @@ end
 local function round(v) return math.floor(v + 0.5) end
 
 --- Encrypted tyre data only knows the optimum, not the window
----@param best string "grip" or "braking"
-local function drawWindowRow(axleLabel, best, window, optimumTemp)
-    if window then
-        drawRow("Window   " .. axleLabel, string.format("%d – %d", round(window.min), round(window.max)),
-            "°C", string.format("Best %s at %d °C", best, round(window.optimum)))
-    elseif optimumTemp then
-        drawRow("Optimum  " .. axleLabel, string.format("%d", round(optimumTemp)),
-            "°C", "Encrypted tyre data: only the optimum temperature is known")
-    else
-        drawRow("Window   " .. axleLabel, nil)
+local function drawTyreRow(axleLabel, window, optimumTemp)
+    local label = "Temperature " .. axleLabel
+
+    if not window then
+        if optimumTemp then
+            drawRow("Optimum  " .. axleLabel, string.format("%d", round(optimumTemp)), "°C")
+        else
+            drawRow(label, nil)
+        end
+        return
     end
+
+    local peakMin, peakMax = round(window.peakMin), round(window.peakMax)
+    local value = string.format("%d", peakMin)
+    local best  = string.format("Best grip at %d °C", peakMin)
+    if peakMax > peakMin then
+        value = string.format("%d – %d", peakMin, peakMax)
+        best  = string.format("Best grip from %d to %d °C", peakMin, peakMax)
+    end
+
+    drawRow(label, value, "°C",
+        "Ideal temperature. " .. best .. " but also depends on the tyre pressure.\n"
+        .. string.format("From %d to %d °C the tyre loses at most %d%% grip performance.",
+            round(window.min), round(window.max), round((1 - carData.THERMAL_THRESHOLD) * 100)))
+end
+
+local function drawBrakeRow(axleLabel, window)
+    local label = "Window   " .. axleLabel
+    
+    if not window then
+        drawRow(label, nil)
+        return
+    end
+    
+    local minT, maxT = round(window.min), round(window.max)
+    local peakMin, peakMax = round(window.peakMin), round(window.peakMax)
+    local best = string.format("Best braking at %d °C.", peakMin)
+    
+    if peakMax > peakMin then
+        best = string.format("Best braking from %d to %d °C.", peakMin, peakMax)
+    end
+
+    drawRow(label, string.format("%d – %d", minT, maxT), "°C",
+        string.format("From %d to %d °C the brake disc loses at most %d%% braking performance due to temperature.\n",
+            minT, maxT, round((1 - carData.THERMAL_THRESHOLD) * 100)) .. best)
 end
 
 -- ===============================================================
@@ -164,8 +198,8 @@ tabData.draw = function()
     ui.offsetCursorY(5)
 
     drawRow("Compound", windows.compoundName)
-    drawWindowRow("FL · FR", "grip", front.window, front.optimumTemp)
-    drawWindowRow("RL · RR", "grip", rear.window, rear.optimumTemp)
+    drawTyreRow("FL · FR", front.window, front.optimumTemp)
+    drawTyreRow("RL · RR", rear.window, rear.optimumTemp)
     drawRow("Pressure FL · FR", front.pressureIdeal and string.format("%.1f", front.pressureIdeal), "psi", "Ideal pressure")
     drawRow("Pressure RL · RR", rear.pressureIdeal and string.format("%.1f", rear.pressureIdeal), "psi", "Ideal pressure")
 
@@ -173,8 +207,8 @@ tabData.draw = function()
     ui.text("Brakes")
     ui.offsetCursorY(5)
 
-    drawWindowRow("FL · FR", "braking", brakes.front)
-    drawWindowRow("RL · RR", "braking", brakes.rear)
+    drawBrakeRow("FL · FR", brakes.front)
+    drawBrakeRow("RL · RR", brakes.rear)
 
     ui.offsetCursorY(15)
     ui.text("Car Data")
