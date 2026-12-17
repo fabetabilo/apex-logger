@@ -1,20 +1,22 @@
 # Changelog
 
+## [0.5.2] - 2026-12-14
+
+### Added
+- New LOG and TX status bars in the Logging tab with a status tooltip.
+- Car Exporter: the JSON now carries a `brakes` block from `brakes.ini`: max torque, front share and, per axle, the brake temperature performance curve plus its thermal model parameters.
+- New tyre information and brakes in the Data tab: the fitted tyre compound, the ideal temperature window of tyres and brakes, and ideal pressures.
+
+### Changed
+- Stint files are now saved to `apps/lua/apex/stints/`.
+
 ## [0.5] - 2026-11-30
 
 ### Added
 - **Advanced settings:** new checkbox in the Settings tab, disabled by default and locked while logging. When disabled, all channel groups are logged and sent, and the group and sampling rate selectors are locked (the saved rate is kept). Existing settings with deselected groups start with it enabled.
-
-## [0.4.2] - 2026-11-27
-
-### Added
 - **Car Exporter tyre physics:** each compound now carries its grip parameters (`FZ0`, `LS_EXPY`, `FRICTION_LIMIT_ANGLE`, `FLEX_GAIN`, `DCAMBER_0/1`, `DCAMBER_LUT` curve, `DY0`), plus the car's steering ratio and lock, for external tyre-grip analysis. JSON `formatVersion` is now `2`.
-
-## [0.4.1] - 2026-11-18
-
-### Added
 - **Car Exporter tool:** new section in the Tools tab that extracts the current car's tyre data to `cars/<carId>.json`, for external visualizers.
-- **Track Exporter tool elevation:** the exported JSON now carries a surface height per outline form AI spline for external visualizers.
+- **Track Exporter tool with elevation:** the exported JSON now carries a surface height per outline form AI spline for external visualizers.
 
 ## [0.3] - 2026-11-02
 
@@ -55,6 +57,7 @@
 - Car data and aeromap detection.
 - Persistent settings.
 
+[0.5.2]: https://github.com/fabetabilo/apex-logger/releases/tag/v0.6
 [0.5]: https://github.com/fabetabilo/apex-logger/releases/tag/v0.5
 [0.3]: https://github.com/fabetabilo/apex-logger/releases/tag/v0.3
 [0.2.6]: https://github.com/fabetabilo/apex-logger/releases/tag/v0.2.6

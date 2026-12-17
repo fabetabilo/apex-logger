@@ -26,15 +26,6 @@ local LOG_MODES = {
     { label = "Race Mode",        autoOff = false, race = true,  tip = "Forcing race mode will always log, no auto-stop in pit, no restart. Stays recording until session end or disabled." },
 }
 
--- Stint settings are locked while logging
-local function drawLockedHint(locked)
-    if not locked then return end
-    ui.sameLine()
-    ui.pushStyleColor(ui.StyleColor.Text, appUI.colors.MID_GREY)
-    ui.text("(locked while logging)")
-    ui.popStyleColor()
-end
-
 -- Without advanced settings all groups show checked
 local function drawGroupCheckbox(cg, adv, label, key, tip)
     if ui.checkbox(label .. "##cg_" .. key, not adv or cg[key] ~= false) then
@@ -119,7 +110,6 @@ tabSettings.draw = function()
 
     -- Driver information
     ui.text("Driver Information")
-    drawLockedHint(locked)
     ui.offsetCursorY(5)
 
     if locked then ui.pushDisabled() end
@@ -129,7 +119,6 @@ tabSettings.draw = function()
     -- MODE options
     ui.offsetCursorY(15)
     ui.text("LOG Mode")
-    drawLockedHint(locked)
     ui.offsetCursorY(5)
     ui.indent(12)
     if locked then ui.pushDisabled() end
@@ -192,7 +181,6 @@ tabSettings.draw = function()
     --- channels: advanced settings unlock group and rate selection
     ui.offsetCursorY(15)
     ui.text("Channels")
-    drawLockedHint(locked)
     ui.offsetCursorY(5)
     ui.indent(12)
     if locked then ui.pushDisabled() end
@@ -210,7 +198,6 @@ tabSettings.draw = function()
     -- Channel group selection
     ui.offsetCursorY(15)
     ui.text("Channel Groups")
-    drawLockedHint(locked)
     ui.offsetCursorY(5)
 
     local cg = appState.settings.channelGroups
@@ -262,7 +249,6 @@ tabSettings.draw = function()
     -- Fast groups sampling rate, real samples are capped by the game FPS
     ui.offsetCursorY(15)
     ui.text("Sampling Rate")
-    drawLockedHint(locked)
     ui.offsetCursorY(5)
 
     if channelsLocked then ui.pushDisabled() end

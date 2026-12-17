@@ -17,6 +17,17 @@ tabLogging.init = function(state, ui, logger, helpersRef)
     helpers   = helpersRef
 end
 
+--- Draw a thin status bar and leave the cursor on the same line for the next item
+---@param color rgbm bar color
+---@param tip string tooltip text
+local function drawStatusBar(color, tip)
+    local p = ui.getCursor()
+    ui.dummy(vec2(6, 22)) -- hover area, checkbox height
+    ui.drawRectFilled(p, p + vec2(3, 22), color, 1)
+    appUI.tooltip(tip)
+    ui.sameLine(0, 4) -- gap to the checkbox
+end
+
 
 -- ============================================================================
 -- Logging Tab draw
@@ -26,12 +37,15 @@ tabLogging.draw = function()
     
     ui.offsetCursorY(5)
     ui.pushStyleVar(ui.StyleVar.IndentSpacing, 12)
-    ui.text("Logger Mode")
+    ui.text("Mode")
     ui.offsetCursorY(5)
+    
+    local stateColor, stateText = appUI.getStatusColorAndText(appState, appLogger)
+    drawStatusBar(stateColor, "LOG status: " .. stateText)
 
-    -- Local logging enable
+    -- LOG local logging enable
     local logColor = appState.settings.enable and appUI.colors.WHITE
-    ui.pushStyleColor(ui.StyleColor.FrameBg, rgbm(0.2, 0.2, 0.2, 1))
+    ui.pushStyleColor(ui.StyleColor.FrameBg, appUI.colors.FRAME_BG)
     ui.pushStyleColor(ui.StyleColor.CheckMark, logColor)
 
     if ui.checkbox("LOG", appState.settings.enable) then
@@ -43,23 +57,14 @@ tabLogging.draw = function()
         appState.saveSettings()
     end
     ui.popStyleColor(2)
-    appUI.tooltip("Enable local lap logging")
-
-    --- log mode status indicator square
-    ui.sameLine(ui.windowWidth() - 40)
-    local stateColor, stateText = appUI.getStatusColorAndText(appState, appLogger)
-    local boxSize = 22 -- standard UI frame height
-    local p = ui.getCursor()
+    appUI.tooltip("Enable local logging")
     
-    ui.dummy(vec2(boxSize, boxSize))
-    ui.drawRectFilled(p, p + vec2(boxSize, boxSize), stateColor, 0) -- 0px for no rounded borders
-    if ui.itemHovered() then
-        appUI.tooltip("LOG status: " .. stateText)
-    end
+    local txOn = appState.settings.udpEnable
+    drawStatusBar(txOn and appUI.colors.GREEN or appUI.colors.FRAME_BG, "TX status: " .. (txOn and "Active" or "Inactive"))
 
     -- TX live telemetry enable
     local txColor = appState.settings.udpEnable and appUI.colors.WHITE
-    ui.pushStyleColor(ui.StyleColor.FrameBg, rgbm(0.2, 0.2, 0.2, 1))
+    ui.pushStyleColor(ui.StyleColor.FrameBg, appUI.colors.FRAME_BG)
     ui.pushStyleColor(ui.StyleColor.CheckMark, txColor)
 
     if ui.checkbox("TX", appState.settings.udpEnable) then
@@ -73,18 +78,18 @@ tabLogging.draw = function()
     appUI.tooltip("Enable live UDP telemetry")
 
     ui.offsetCursorY(15)
-    ui.text("Laps Folder")
+    ui.text("Logger Folder")
     ui.offsetCursorY(5)
-    if ui.button("Open laps folder##openLaps", vec2(ui.availableSpaceX(), 22)) then
-        os.openInExplorer(ac.dirname() .. "\\laps")
+    if ui.button("Open stints folder##openLaps", vec2(ui.availableSpaceX(), 22)) then
+        os.openInExplorer(ac.dirname() .. "\\stints")
     end
     if ui.itemHovered() then
         ui.setMouseCursor(ui.MouseCursor.Hand)
-        appUI.tooltip("Open logged laps folder")
+        appUI.tooltip("Open logged stints folder")
     end
 
     ui.offsetCursorY(15)
-    -- Python companion status and session general info
+
     if not appState.pyAppLoaded then
         ui.pushStyleColor(ui.StyleColor.Text, appUI.colors.ORANGE)
         ui.text(ui.Icons.Warning .. " Python buffer not loaded")
@@ -96,7 +101,6 @@ tabLogging.draw = function()
         ui.popStyleColor()
     end
     
-    -- Clear Console button
     ui.sameLine(ui.windowWidth() - 115)
     if ui.button("Clear Console##clearLog") then
         appUI.resetUIlog()
@@ -105,7 +109,6 @@ tabLogging.draw = function()
 
     ui.separator()
 
-    -- UI Log
     appUI.drawUIlog(ui.availableSpaceY() - 4)
     ui.popStyleVar()
 end

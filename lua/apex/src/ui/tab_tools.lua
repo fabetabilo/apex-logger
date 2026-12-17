@@ -202,12 +202,15 @@ local function exportCar()
         return fail(carExport, "Car exporter", "No tyre data found for this car")
     end
 
+    local brakes = carData.getBrakes()
+
     local data = {
-        formatVersion = 2,
+        formatVersion = 3,
         carId      = carId,
         exportedAt = os.date("%Y-%m-%dT%H:%M:%S"),
         controls   = carData.getControls(),
         tyres      = tyres,
+        brakes     = brakes,
     }
 
     local fileName = carId .. ".json"
@@ -218,7 +221,7 @@ local function exportCar()
 
     carExport.file   = fileName
     carExport.status = "success"
-    ac.log("[CarExporter] OK: " .. fileName .. " (" .. #tyres.compounds .. " compounds, from " .. tyres.source .. ")")
+    ac.log("[CarExporter] OK: " .. fileName .. " (" .. #tyres.compounds .. " compounds, from " .. tyres.source .. ", brakes " .. (brakes and "found" or "not found") .. ")")
     if appUI and appUI.updateUIlog then
         appUI.updateUIlog("Car exporter: exported " .. fileName, appUI.colors.GREEN)
     end
@@ -294,7 +297,7 @@ tabTools.draw = function()
     end
     if ui.itemHovered() then
         ui.setMouseCursor(ui.MouseCursor.Hand)
-        appUI.tooltip("Generates a JSON file with the tyre compounds, their\nideal pressures and temperature curves, for use in\nexternal dashboards.")
+        appUI.tooltip("Generates a JSON file with the tyre compounds, their\nideal pressures and temperature curves, and the brake\ntemperature curves, for use in external dashboards.")
     end
 
     if ui.button("Open car data folder##openCarsFolder", vec2(ui.availableSpaceX(), 22)) then
