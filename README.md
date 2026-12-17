@@ -64,17 +64,23 @@ The app runs **completely idle** in the background with zero performance impact 
 
 LOG mode works as a full offline motorsport datalogger, capturing car telemetry the same way a real unit would. Instead of writing to an SD card, it records the data directly to your PC's file system for post-session analysis.
 
-To start logging simply hit the **LOG** checkbox and start driving. Each stint is saved in `apps/lua/apex/stints/`, which you can access anytime using the **Open stints folder** button in the app.
+To start logging simply hit the **LOG** checkbox and start driving. The LOG indicator stays yellow in standby until the stint begins, and turns green when logging.
+
+https://github.com/user-attachments/assets/a9c3ac84-6dc1-4a3b-9bd2-8bc611df91fd
 
 <p align="center">
-  <sub><i>LOG mode feature</i></sub>
+  <sub><i>LOG mode feature. Yellow: standby, Green: logging </i></sub>
 </p>
+
+Each stint is saved in `apps/lua/apex/stints/`, which you can access anytime using the **Open stints folder** button in the app.
 
 ## TX Mode
 
 TX mode streams live car telemetry over UDP to a specified IP address and port. It works independently from LOG mode, meaning you can run either mode on its own or both together using the same channels.
 
 To start transmitting, set your target IP and port, enable the TX checkbox, and drive.
+
+https://github.com/user-attachments/assets/42b2eb4e-1ad2-4351-ae76-0a0f5527965e
 
 <p align="center">
   <sub><i>Note: TX mode feature used on testing dashboard</i></sub>
