@@ -13,14 +13,14 @@ Apex Datalogger is an offline-first telemetry tool, capturing over 180 channels 
 </p>
 
 <h4 align="center"><strong>
-<a href="#installation">Installation</a> - <a href="#features">Features</a>
+<a href="#installation">Installation</a>
 </br>
-<a href="#logging">Logging</a> - <a href="#live-telemetry">Live Telemetry</a> - <a href="https://fabetabilo.github.io/apex-docs/datalogger/getting-started/">Usage Guide</a>
+<a href="#quick-overview">Quick Overview</a> - <a href="#quick-overview">Usage Guide</a>
 </strong></h4>
 
 <div align="center">
   <a href="/CHANGELOG.md">
-    <img src="https://img.shields.io/badge/CHANGELOG-v0.5-0097A7?style=flat-square&logo=gitbook&logoColor=white&labelColor=0969DA" alt="Changelog">
+    <img src="https://img.shields.io/badge/CHANGELOG-v0.5.2-0097A7?style=flat-square&logo=gitbook&logoColor=white&labelColor=0969DA" alt="Changelog">
   </a>
 </div>
 
@@ -29,7 +29,7 @@ Apex Datalogger is an offline-first telemetry tool, capturing over 180 channels 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/images/ac.png">
   <source media="(prefers-color-scheme: light)" srcset="docs/images/ac-d.png">
-  <img width="140" alt="Assetto Corsa" src="docs/images/ac-d.png">
+  <img width="100" alt="Assetto Corsa" src="docs/images/ac-d.png">
 </picture>
 </p>
 
@@ -37,42 +37,45 @@ Apex Datalogger is an offline-first telemetry tool, capturing over 180 channels 
 
 #### Requirements
 - Content Manager
-- CSP v0.2.8 or higher (always recommended to use latest stable version)
+- CSP v0.2.8 or higher
 
 #### Installation
 
 - Download the [latest release](https://github.com/fabetabilo/apex-logger/releases/latest/download/Apex.zip) and extract the ZIP file.
 - Copy `apps` folder to the AC root folder `..\steamapps\common\assettocorsa` manually.
 
-If everything went well, two apps should be accesible in the session sidebar:
+Two apps should be accesible from the sidebar:
 
 <p align="center">
-<img src="docs/vid/sidebar.gif" alt="sidebar" width="300">
+<img src="docs/vid/sidebar.gif" alt="sidebar-apps" width="400">
 </p>
 
-> Note: In case you are having issues with the app installation, check the extended [installation guide](https://fabetabilo.github.io/apex-docs/datalogger/installation/)
-
-<p align="center">
-<img src="docs/vid/usage0.gif" alt="sidebar" width="800">
-</p>
 <p align="center">
   <sub><i>Apex Hud & Apex Settings apps</i></sub>
 </p>
 
-## Logging
+## Quick overview
 
-Logging is simple: hit the **LOG** mode checkbox and all channel groups are recorded. To choose groups and sampling rate, enable **Advanced settings** in the Settings tab. The logger stores each stint in the `apps/lua/apex/laps/` folder. 
+This is a telemetry acquisition tool made for Assetto Corsa that captures high-frequency car physics data in real time.
 
-https://github.com/user-attachments/assets/200624fc-1d2c-4988-9f78-9cbbd2cfce6f
+The app runs **completely idle** in the background with zero performance impact until you use it. Data handling is split into two independent modes: LOG and TX. **With both turned off no car physics data is read, processed, or transmitted**.
+
+## LOG mode
+
+LOG mode works as a full offline motorsport datalogger, capturing car telemetry the same way a real unit would. Instead of writing to an SD card, it records the data directly to your PC's file system for post-session analysis.
+
+To start logging simply hit the **LOG** checkbox and start driving. Each stint is saved in `apps/lua/apex/stints/`, which you can access anytime using the **Open stints folder** button in the app.
+
 <p align="center">
   <sub><i>LOG mode feature</i></sub>
 </p>
 
-## Live Telemetry
+## TX Mode
 
-The video demonstrates **TX** mode, streaming the car telemetry over UDP in real time to a live dashboard.
+TX mode streams live car telemetry over UDP to a specified IP address and port. It works independently from LOG mode, meaning you can run either mode on its own or both together using the same channels.
 
-https://github.com/user-attachments/assets/42b2eb4e-1ad2-4351-ae76-0a0f5527965e
+To start transmitting, set your target IP and port, enable the TX checkbox, and drive.
+
 <p align="center">
   <sub><i>Note: TX mode feature used on testing dashboard</i></sub>
 </p>
@@ -80,12 +83,10 @@ https://github.com/user-attachments/assets/42b2eb4e-1ad2-4351-ae76-0a0f5527965e
 
 ## Features
 
-Apex Datalogger logs data the same way a real datalogger in motorsports would, but instead of writing to an SD card, the sim telemetry is saved stint by stint to a dedicated laps folder inside the app directory `apps/lua/apex/laps/`.
-
 - **Fully automatic**: install once and let it run in the background, no need to keep the app window open. Keeping the HUD active is recommended just to check the logger mode status.
 - **Stint-based logging**: each stint is saved as a single CSV file, with automatic detection of invalid stints. Data is written to disk every second, so a game crash loses at most the last second.
-- **Local logging & UDP streaming**: capture telemetry locally, stream it live over UDP, or run both at the same time, each mode works independently.
-- **LOG mode**: for saving laps locally.
+- **Local logging & telemetry streaming**: capture telemetry locally, stream it live over UDP, or run both at the same time, each mode works independently.
+- **LOG mode**: for saving stints locally inside the app directory.
 - **TX mode**: for transmitting telemetry over UDP to a specific IP and port.
 - **Single-logic channel selection**: with **Advanced settings** enabled, choose which channel groups to log or stream. When disabled, all groups are logged and sent. Note that the same selection drives both the local log and the UDP stream, so both modes always carry the same data.
 - **Performance by design**: unselected channel groups are never read, keeping overhead low no matter how many channels are available.
@@ -96,7 +97,7 @@ Apex Datalogger logs data the same way a real datalogger in motorsports would, b
 - **Built-in console**: shows live datalogger status and a running log of completed laps, including lap time, outlap flag, and invalid-lap flag.
 - **Session mode support**: Hotlap, Practice, and Race are supported; other modes are untested.
 - **Track export:** extract circuit centerline, inner/outer track borders, per-point surface elevation, lap splits, and bounding box to a JSON format.
-- **Car export:** extract the car's tyre compounds, their ideal pressures, temperature curves and grip physics parameters, plus its steering ratio, to a JSON format.
+- **Car export:** extract the car's tyre compounds, their ideal pressures, temperature curves and grip physics parameters, its brake temperature curves, plus its steering ratio, to a JSON format.
 - **Two in-game modules**:
     - **Apex Settings** — configure channel groups, modes, and export options.
     - **Apex HUD** — a simple, at-a-glance display of what the app is doing, with two indicators showing the current LOG and TX status.

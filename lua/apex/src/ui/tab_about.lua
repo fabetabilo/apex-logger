@@ -64,7 +64,7 @@ tabAbout.draw = function()
     end
 
     ui.offsetCursorY(40)
-    local logoSize = vec2(980, 275) * 0.2
+    local logoSize = vec2(592, 119) * 0.35
     ui.offsetCursorX(math.max((ui.availableSpaceX() - logoSize.x) / 2, 0))
     ui.image("assets/icons/apex_logo.png", logoSize)
 

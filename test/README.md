@@ -4,7 +4,7 @@ Two scripts to check the UDP stream (TX mode) without other software or the simu
 
 #### Requirements
 
-- Apex Datalogger v0.2.6+
+- Apex Datalogger v0.5+
 - Python 3+
 
 ### Test UDP packets 
@@ -32,11 +32,8 @@ It also reports:
 
 `replay.py` streams a recorded CSV stint over UDP in the TX format in real time. Use it to develop a receiver without running the game.
 
-> Note: You will need a stint recorded from the datalogger
 
-Logs are not tracked by git. Copy a stint, its CSV and its JSON, from `apps/lua/apex/laps/` to this `test/` folder. The script plays the newest stint it finds here.
-
-![LOG-files](../docs/images/log-path.png)
+Copy a stint; its CSV and JSON from `apps/lua/apex/stints/` to this `test/` folder. The script plays the newest stint it finds here.
 
 Run
 ```
