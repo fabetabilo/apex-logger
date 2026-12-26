@@ -1,5 +1,5 @@
 local tabTools = {}
-local appState, appUI, carData
+local appState, appUI, carData, aero
 local trackExport = { status = nil, file = "", error = nil }
 local carExport = { status = nil, file = "", error = nil }
 
@@ -7,10 +7,11 @@ local carExport = { status = nil, file = "", error = nil }
 ---@param state table appMain
 ---@param ui table UI helpers module
 ---@param carDataRef table car data module
-tabTools.init = function(state, ui, carDataRef)
+tabTools.init = function(state, ui, carDataRef, aeroRef)
     appState = state
     appUI    = ui
     carData  = carDataRef
+    aero     = aeroRef
 end
 
 --- Folder of a tool inside the app, created on first use
@@ -186,6 +187,16 @@ end
 
 -- Car Exporter =========================================================================================
 
+local function aeroSummary(aeroData)
+    if aeroData == nil then return "aero not found" end
+    local withForce = 0
+    for _, wing in ipairs(aeroData.wings) do
+        if wing.role == "aero" then withForce = withForce + 1 end
+    end
+    local maps = aeroData.aeromap and #aeroData.aeromap.maps or 0
+    return string.format("aero %d wings (%d with force), aeromaps %d", #aeroData.wings, withForce, maps)
+end
+
 --- Export the current car's tyre data to JSON
 local function exportCar()
     carExport.status = nil
@@ -203,14 +214,16 @@ local function exportCar()
     end
 
     local brakes = carData.getBrakes()
+    local aeroData = aero and aero.getExportData(appState.car) or nil
 
     local data = {
-        formatVersion = 3,
+        formatVersion = 4,
         carId      = carId,
         exportedAt = os.date("%Y-%m-%dT%H:%M:%S"),
         controls   = carData.getControls(),
         tyres      = tyres,
         brakes     = brakes,
+        aero       = aeroData,
     }
 
     local fileName = carId .. ".json"
@@ -221,7 +234,7 @@ local function exportCar()
 
     carExport.file   = fileName
     carExport.status = "success"
-    ac.log("[CarExporter] OK: " .. fileName .. " (" .. #tyres.compounds .. " compounds, from " .. tyres.source .. ", brakes " .. (brakes and "found" or "not found") .. ")")
+    ac.log("[CarExporter] OK: " .. fileName .. " (" .. #tyres.compounds .. " compounds, from " .. tyres.source .. ", brakes " .. (brakes and "found" or "not found") .. ", " .. aeroSummary(aeroData) .. ")")
     if appUI and appUI.updateUIlog then
         appUI.updateUIlog("Car exporter: exported " .. fileName, appUI.colors.GREEN)
     end
@@ -297,7 +310,7 @@ tabTools.draw = function()
     end
     if ui.itemHovered() then
         ui.setMouseCursor(ui.MouseCursor.Hand)
-        appUI.tooltip("Generates a JSON file with the tyre compounds, their\nideal pressures and temperature curves, and the brake\ntemperature curves, for use in external dashboards.")
+        appUI.tooltip("Generates a JSON file with the tyre compounds, their\nideal pressures and temperature curves, the brake\ntemperature curves and the aero model (wings and\naeromap), for use in external dashboards.")
     end
 
     if ui.button("Open car data folder##openCarsFolder", vec2(ui.availableSpaceX(), 22)) then
