@@ -155,8 +155,7 @@ local function loadSettings()
 end
 
 appMain.saveSettings = function()
-    local jsonStr = helpers.jsonPretty(appMain.settings)
-    io.saveAsync(appMain.settingsPath, jsonStr)
+    io.saveAsync(appMain.settingsPath, JSON.stringify(appMain.settings))
 end
 
 

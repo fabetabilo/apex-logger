@@ -1,10 +1,6 @@
 local SIM = ac.getSim()
 local CAR = ac.getCar(0)
 
--- CSP 0.3 breaks json with {pretty = true}, so we use the bundled lib: 
--- Credits and more information about the lib in the json.lua package file
-local jsonUtils = require("assets/libs/json")
-
 -- local pointer aliases for performance:
 local STRformat    = string.format
 local Mabs         = math.abs
@@ -128,13 +124,6 @@ helpers.time_to_string = function(time_s)
     else
         return STRformat("0:%06.3f", time_s)
     end
-end
-
---- JSON prettifier, which uses bundled json library
----@param obj any table to serialize
----@return string pretty JSON
-helpers.jsonPretty = function(obj)
-    return jsonUtils:encode_pretty(obj)
 end
 
 --- Get 3D distance between two vec3 points
