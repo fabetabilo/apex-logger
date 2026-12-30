@@ -5,7 +5,8 @@ import os
 import socket
 import time
 
-PROTOCOL = 1
+PROTOCOL = 2
+LOG_FORMAT = 2
 
 
 def find_stint(path):
@@ -17,8 +18,8 @@ def find_stint(path):
     base = os.path.splitext(path)[0]
     with open(base + '.json', encoding='utf-8') as f:
         log = json.load(f)
-    if log.get('formatVersion') != 2:
-        raise SystemExit("[!] only stint logs are supported (formatVersion 2)")
+    if log.get('formatVersion') != LOG_FORMAT:
+        raise SystemExit(f"[!] only stint logs are supported (formatVersion {LOG_FORMAT})")
     return base + '.csv', log
 
 

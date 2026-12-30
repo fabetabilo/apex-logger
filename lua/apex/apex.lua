@@ -70,7 +70,6 @@ local appMain = {
 
 
 -- Settings ===========================================================
-local ACDocuments = ac.getFolder(ac.FolderID.ACDocuments)
 local driverName = ac.getDriverName(0) or "Player"
 
 local defaultSettings = {
@@ -78,7 +77,6 @@ local defaultSettings = {
     driver          = driverName,
     drivers         = { driverName },
     dataRate        = 50,
-    autoLoggingOffRace = false,
     forceRaceMode   = false,
     advancedSettings = false,
     channelGroups = {
@@ -101,7 +99,7 @@ local defaultSettings = {
 }
 
 -- settings persistence
-appMain.settingsPath = ACDocuments .. "/apps/" .. appMain.id .. "/settings.json"
+appMain.settingsPath = ac.dirname() .. "\\settings.json"
 
 local function loadSettings()
     local path = appMain.settingsPath
@@ -126,11 +124,6 @@ local function loadSettings()
                     if parsed[k] == nil then
                         parsed[k] = v
                     end
-                end
-                -- LOG modes are exclusive, older settings could have both enabled
-                if parsed.autoLoggingOffRace and parsed.forceRaceMode then
-                    parsed.forceRaceMode = false
-                    fixed = true
                 end
                 -- older settings could have a removed data rate, use the nearest supported one
                 if not table.contains(APP_CFG.DATA_RATES, parsed.dataRate) then
@@ -251,12 +244,6 @@ local function initApp()
 
     ac.setWindowTitle('apex', appMain.name .. " Settings")
 
-    -- auto-off logging for race:
-    if appMain.settings.autoLoggingOffRace
-        and SIM.raceSessionType == ac.SessionType.Race then
-        appMain.settings.enable = false
-    end
-
     -- ensures stints directory exists for stint data files
     local stintsDir = ac.dirname() .. "\\stints"
     if not io.dirExists(stintsDir) then
@@ -354,11 +341,6 @@ end
 ac.onSessionStart(function(sessionType, sessionIndex)
     appMain.updateSession()
     appMain.sessionType = sessionType
-
-    -- auto-off mode for race:
-    if appMain.settings.autoLoggingOffRace and sessionType == ac.SessionType.Race then
-        appMain.settings.enable = false
-    end
 
     if appLogger then
         appLogger:stop({ console = true, toast = true })

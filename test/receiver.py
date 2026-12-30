@@ -3,7 +3,7 @@ import socket
 import time
 from collections import Counter
 
-PROTOCOL = 1
+PROTOCOL = 2
 
 
 # APEX|<protocol>|<seq>|<group>|<rate>|<clock>|<sessionTimeLeft>|<values>

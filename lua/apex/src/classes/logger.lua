@@ -1,3 +1,5 @@
+local APP_CFG = require("cfg/app")
+
 local SIM  = ac.getSim()
 local SESSION = ac.getSession(0)
 local CPHYS = ac.getCarPhysics(0)
@@ -225,6 +227,10 @@ ApexLogger.channelsPreOrder["tires_dyn"] = {
     "tirelatforcefr",
     "tirelatforcerl",
     "tirelatforcerr",
+    "tirealignntrqfl",
+    "tirealignntrqfr",
+    "tirealignntrqrl",
+    "tirealignntrqrr",
 }
 
 ApexLogger.channelsPreOrder["gforce"] = {
@@ -242,12 +248,7 @@ ApexLogger.channelsPreOrder["susp"] = {
     "susptravelfr",
     "susptravelrl",
     "susptravelrr",
-    
-    "tirealignntrqfl",
-    "tirealignntrqfr",
-    "tirealignntrqrl",
-    "tirealignntrqrr",
-    
+
     "damperTravelFL",
     "damperTravelFR",
     "damperTravelRL",
@@ -469,7 +470,7 @@ function ApexLogger:start()
     local nameTag = driverTag .. "_" .. self.helpers.sanitizeForPath(ac.getTrackID()) .. "_" .. self.helpers.sanitizeForPath(ac.getCarID(0))
 
     self.LOG = {
-        formatVersion = 2,
+        formatVersion = APP_CFG.LOG_FORMAT,
         date         = date,
         time         = time,
         simDateTime  = simDateTime,
@@ -873,6 +874,10 @@ function ApexLogger:updateChannels(groupId, rate)
             CAR.wheels[1].fy,
             CAR.wheels[2].fy,
             CAR.wheels[3].fy,
+            CAR.wheels[0].mz,
+            CAR.wheels[1].mz,
+            CAR.wheels[2].mz,
+            CAR.wheels[3].mz,
         }
 
     elseif groupId == "gforce" then
@@ -893,11 +898,7 @@ function ApexLogger:updateChannels(groupId, rate)
             CAR.wheels[1].suspensionTravel,
             CAR.wheels[2].suspensionTravel,
             CAR.wheels[3].suspensionTravel,
-            CAR.wheels[0].mz,
-            CAR.wheels[1].mz,
-            CAR.wheels[2].mz,
-            CAR.wheels[3].mz,
-            
+
             self.app.pyBuffer.damperTravelFL,
             self.app.pyBuffer.damperTravelFR,
             self.app.pyBuffer.damperTravelRL,

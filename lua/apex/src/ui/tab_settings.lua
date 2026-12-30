@@ -19,11 +19,9 @@ tabSettings.init = function(state, ui, logger, helpersRef, appCfg)
     APP_CFG   = appCfg
 end
 
--- LOG modes are mutually exclusive: Standard (none), Auto off logging or Race Mode
 local LOG_MODES = {
-    { label = "Standard",         autoOff = false, race = false, tip = "Logging stops in pit and starts a new stint on every pit exit" },
-    { label = "Auto off logging", autoOff = true,  race = false, tip = "Automatically disable logging when entering a race session" },
-    { label = "Race Mode",        autoOff = false, race = true,  tip = "Forcing race mode will always log, no auto-stop in pit, no restart. Stays recording until session end or disabled." },
+    { label = "Standard",  race = false, tip = "Logging stops in pit and starts a new stint on every pit exit" },
+    { label = "Race Mode", race = true,  tip = "Forcing race mode will always log, no auto-stop in pit, no restart. Stays recording until session end or disabled." },
 }
 
 -- Without advanced settings all groups show checked
@@ -123,9 +121,8 @@ tabSettings.draw = function()
     ui.indent(12)
     if locked then ui.pushDisabled() end
     for _, mode in ipairs(LOG_MODES) do
-        local active = (appState.settings.autoLoggingOffRace == mode.autoOff) and (appState.settings.forceRaceMode == mode.race)
+        local active = appState.settings.forceRaceMode == mode.race
         if ui.radioButton(mode.label, active) and not active then
-            appState.settings.autoLoggingOffRace = mode.autoOff
             appState.settings.forceRaceMode = mode.race
             appState.saveSettings()
             appUI.updateUIlog("LOG mode: " .. mode.label, appUI.colors.GREY)
@@ -238,9 +235,9 @@ tabSettings.draw = function()
         ui.indent(12)
         drawGroupCheckbox(cg, adv, "Inputs", "input", "Throttle, brake, steer, clutch, gear, rpm, speed, track live pos, lap live data, brake torques, turbo")
         drawGroupCheckbox(cg, adv, "GPS", "gps", "World position, local velocity, pitch, roll, yaw rates and angles, and car heading")
-        drawGroupCheckbox(cg, adv, "Tire Dynamics", "tires_dyn", "Wheel angular speeds, tire loads, loaded radius, tire slip angle & ratio, lateral & longitudinal forces")
+        drawGroupCheckbox(cg, adv, "Tire Dynamics", "tires_dyn", "Wheel angular speeds, tire loads, loaded radius, tire slip angle & ratio, lateral & longitudinal forces, aligning torques")
         drawGroupCheckbox(cg, adv, "G-Force", "gforce", "CG accelerations: lateral, longitudinal, vertical")
-        drawGroupCheckbox(cg, adv, "Suspension", "susp", "Ride heights (front and rear), CG height, suspension travel, aligning torques, dampers, caster, camber and toe")
+        drawGroupCheckbox(cg, adv, "Suspension", "susp", "Ride heights (front and rear), CG height, suspension travel, dampers, caster, camber and toe")
         ui.unindent(12)
         ui.endGroup()
     end
@@ -274,18 +271,6 @@ tabSettings.draw = function()
         ui.popStyleColor()
     end
     ui.offsetCursorY(5)
-
-    -- Shortcut buttons
-    ui.offsetCursorY(15)
-    ui.text("Settings Folder")
-    ui.offsetCursorY(5)
-    if ui.button("Open settings file##openSettings", vec2(ui.availableSpaceX(), 22)) then
-        os.openInExplorer(appState.settingsPath)
-    end
-    if ui.itemHovered() then
-        ui.setMouseCursor(ui.MouseCursor.Hand)
-        appUI.tooltip("Open JSON settings file")
-    end
 
     ui.popStyleVar()
 end
