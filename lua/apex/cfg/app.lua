@@ -7,7 +7,7 @@
 
 local APP = {
     NAME    = "Apex",
-    VERSION = "0.5.2",
+    VERSION = "0.6",
     DATA_RATES = {30, 50, 60, 100, 120},
     TX_PROTOCOL = 2,
     LOG_FORMAT  = 2,
